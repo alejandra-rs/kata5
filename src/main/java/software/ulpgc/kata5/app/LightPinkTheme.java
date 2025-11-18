@@ -1,4 +1,4 @@
-package software.ulpgc.kata4.app;
+package software.ulpgc.kata5.app;
 
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.plot.Plot;

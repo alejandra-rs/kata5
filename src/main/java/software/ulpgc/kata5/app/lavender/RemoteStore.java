@@ -1,44 +1,43 @@
-package software.ulpgc.kata4.app;
+package software.ulpgc.kata5.app.lavender;
 
-import software.ulpgc.kata4.io.MovieLoader;
-import software.ulpgc.kata4.model.Movie;
+import software.ulpgc.kata5.architecture.io.Store;
+import software.ulpgc.kata5.architecture.model.Movie;
 
 import java.io.*;
 import java.net.URL;
 import java.net.URLConnection;
-import java.util.ArrayList;
 import java.util.stream.Stream;
 import java.util.function.Function;
 import java.util.zip.GZIPInputStream;
 
-public class RemoteMovieLoader implements MovieLoader {
+public class RemoteStore implements Store {
 
     private final static String url = "https://datasets.imdbws.com/title.basics.tsv.gz";
     private final Function<String, Movie> deserialize;
 
-    public RemoteMovieLoader(Function<String, Movie> deserialize) {
+    public RemoteStore(Function<String, Movie> deserialize) {
         this.deserialize = deserialize;
     }
 
     @Override
-    public Stream<Movie> loadAll() {
+    public Stream<Movie> movies() {
         try {
-            return loadFrom(new URL(url));
+            return moviesIn(new URL(url));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
-    private Stream<Movie> loadFrom(URL url) throws IOException {
-        return loadFrom(url.openConnection());
+    private Stream<Movie> moviesIn(URL url) throws IOException {
+        return moviesIn(url.openConnection());
     }
 
-    private Stream<Movie> loadFrom(URLConnection urlConnection) throws IOException {
-        return loadFrom(unzip(urlConnection.getInputStream()));
+    private Stream<Movie> moviesIn(URLConnection urlConnection) throws IOException {
+        return moviesIn(unzip(urlConnection.getInputStream()));
     }
 
-    private Stream<Movie> loadFrom(InputStream inputStream) throws IOException {
-        return loadFrom(toReader(inputStream)).onClose(() -> close(inputStream));
+    private Stream<Movie> moviesIn(InputStream inputStream) throws IOException {
+        return moviesIn(toReader(inputStream)).onClose(() -> close(inputStream));
     }
 
     private void close(InputStream inputStream) {
@@ -49,7 +48,7 @@ public class RemoteMovieLoader implements MovieLoader {
         }
     }
 
-    private Stream<Movie> loadFrom(BufferedReader reader) throws IOException {
+    private Stream<Movie> moviesIn(BufferedReader reader) throws IOException {
         return reader.lines()
                 .skip(1)
                 .map(deserialize);

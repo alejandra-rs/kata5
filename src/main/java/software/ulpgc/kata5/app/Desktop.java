@@ -1,37 +1,43 @@
-package software.ulpgc.kata4.app;
+package software.ulpgc.kata5.app;
 
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
-import org.jfree.data.xy.IntervalXYDataset;
 import org.jfree.data.xy.XYSeries;
 import org.jfree.data.xy.XYSeriesCollection;
-import software.ulpgc.kata4.viewmodel.Histogram;
-import software.ulpgc.kata4.model.Movie;
-import software.ulpgc.kata4.tasks.HistogramBuilder;
+import software.ulpgc.kata5.app.lavender.RemoteStore;
+import software.ulpgc.kata5.architecture.io.Store;
+import software.ulpgc.kata5.architecture.viewmodel.Histogram;
+import software.ulpgc.kata5.architecture.model.Movie;
+import software.ulpgc.kata5.architecture.tasks.HistogramBuilder;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.List;
 import java.util.stream.Stream;
 
-public class Main extends JFrame {
+public class Desktop extends JFrame {
 
-    public Main() {
+    private final Store store;
+
+    private Desktop(Store store) {
+        this.store = store;
         this.setTitle("Histogram Display");
         this.setSize(800, 600);
         this.setResizable(false);
         this.setDefaultCloseOperation(EXIT_ON_CLOSE);
     }
 
-    public static void main(String[] args) {
-        Main main = new Main();
-        main.display(histogramOf(movies()));
-        main.setVisible(true);
+    public static Desktop with(Store store) {
+        return new Desktop(store);
     }
 
-    private static Stream<Movie> movies() {
-        return new RemoteMovieLoader(MovieDeserializer::fromTsv).loadAll()
+    public Desktop display() {
+        display(histogramOf(movies()));
+        return this;
+    }
+
+    private Stream<Movie> movies() {
+        return store.movies()
                 .filter(m -> m.year() >= 1900)
                 .filter(m -> m.year() <= 2025);
     }
